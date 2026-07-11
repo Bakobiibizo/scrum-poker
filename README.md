@@ -115,6 +115,42 @@ The built application will be in `src-tauri/target/release/`.
 2. Click **Network** → **Enable Cloud Sharing**
 3. Share links work anywhere on the internet!
 
+### Production relay
+
+The relay requires a host credential in production. Generate a random secret and
+provide the same value to the relay and trusted desktop host as
+`SCRUM_POKER_HOST_TOKEN`. Restrict browser
+origins to the deployed participant UI:
+
+```bash
+export HOST_TOKEN="$(openssl rand -hex 32)"
+export ALLOWED_ORIGINS="https://poker.example.com"
+docker compose -f relay-server/docker-compose.yml up --build -d
+curl --fail http://localhost:8070/api/ready
+```
+
+Terminate TLS at a reverse proxy and use `wss://` publicly. The relay limits
+message size/rate, validates votes, masks individual votes until reveal, and
+issues opaque reconnect tokens. Rooms are intentionally ephemeral and disappear
+when the process restarts; use one replica unless an external room store is added.
+
+Never put `HOST_TOKEN` in the participant web bundle. Local development may omit
+it, but an internet-facing deployment must set it. Set `ALLOWED_ORIGINS` to a
+comma-separated allowlist; an empty value permits all origins for LAN use.
+
+### Verification
+
+```bash
+cd relay-server && npm ci && npm test
+cd ../web-client && npm ci && npm run build
+cd .. && npm ci && npm run build
+```
+
+The relay integration suite exercises host authorization, concurrent joins,
+private voting, reveal/reset, reconnect identity, invalid control messages, and
+health/readiness probes. GitHub Actions builds all three JavaScript packages on
+every push and pull request.
+
 ### Manual Port Forwarding
 1. Click **Network** → **Open Firewall**
 2. Configure your router to forward the port

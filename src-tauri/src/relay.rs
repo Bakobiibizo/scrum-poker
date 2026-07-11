@@ -16,7 +16,7 @@ const DEFAULT_RELAY_URL: &str = "wss://scrum-poker-hydra.ngrok.dev";
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum OutgoingMessage {
-    HostRegister,
+    HostRegister { token: Option<String> },
     HostCreateRoom { name: String },
     HostSyncRoom { room: Room },
     HostDeleteRoom { room_id: String },
@@ -185,7 +185,9 @@ impl RelayClient {
         });
         
         // Register as host
-        client.send(OutgoingMessage::HostRegister)?;
+        client.send(OutgoingMessage::HostRegister {
+            token: std::env::var("SCRUM_POKER_HOST_TOKEN").ok(),
+        })?;
         
         // Start keepalive
         let tx_clone = client.tx.clone();

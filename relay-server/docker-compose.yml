@@ -9,4 +9,11 @@ services:
       - NODE_ENV=production
       - PORT=8070
       - RELAY_URL=https://scrum-poker-hydra.ngrok.dev
+      - HOST_TOKEN=${HOST_TOKEN:?set HOST_TOKEN}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8070/api/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
     restart: unless-stopped

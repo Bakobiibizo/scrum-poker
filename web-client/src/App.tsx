@@ -39,6 +39,9 @@ function PokerChip({ value, selected, onClick, revealed, mini }: PokerChipProps)
   return (
     <button
       onClick={onClick}
+      type="button"
+      aria-label={`Vote ${value}${selected ? ", selected" : ""}`}
+      aria-pressed={onClick ? Boolean(selected) : undefined}
       className={`poker-chip ${sizeClass} ${selected ? "selected" : ""} ${revealed ? "chip-reveal" : ""}`}
       disabled={!onClick}
     >
@@ -89,7 +92,8 @@ function App() {
       ws.send(JSON.stringify({
         type: "join",
         room_id: roomId,
-        name: userName
+        name: userName,
+        reconnect_token: sessionStorage.getItem(`scrum-poker:${roomId}`)
       }));
     };
 
@@ -103,6 +107,7 @@ function App() {
             // Initial join confirmation
             console.log("Joined room:", message.room);
             setParticipantId(message.participant_id);
+            sessionStorage.setItem(`scrum-poker:${roomId}`, message.reconnect_token);
             setRoom(message.room);
             break;
           case "room_update":
@@ -247,7 +252,7 @@ function App() {
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-md text-red-300 text-sm">
+            <div role="alert" aria-live="assertive" className="mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-md text-red-300 text-sm">
               {error}
             </div>
           )}
