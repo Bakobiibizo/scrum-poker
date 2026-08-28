@@ -55,13 +55,13 @@ A Windows desktop application for Scrum Poker / Planning Poker sessions with a c
 
 - [Node.js](https://nodejs.org/) (v18+)
 - [Rust](https://rustup.rs/) (latest stable)
-- [Tauri Prerequisites](https://tauri.app/v1/guides/getting-started/prerequisites)
+- [Tauri Prerequisites](https://tauri.app/start/prerequisites/)
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/scrum-poker.git
+git clone https://github.com/Bakobiibizo/scrum-poker.git
 cd scrum-poker
 
 # Install dependencies
