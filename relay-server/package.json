@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "express": "^4.22.2",
-    "ws": "^8.21.0"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
